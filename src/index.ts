@@ -298,21 +298,22 @@ export default class WebpackBuildNotifierPlugin {
     }
   };
 
-  // eslint-disable-next-line class-methods-use-this
   private readonly getFirstWarningOrError = (
     compilation: webpack.Compilation,
     type: 'warnings' | 'errors',
-  ): any => {
-    if (type === 'warnings') return compilation.getWarnings()?.[0];
-    return compilation.getErrors()?.[0];
-  };
+  ): any => this.getWarningsOrErrors(compilation, type)[0];
 
-  // eslint-disable-next-line class-methods-use-this
   private readonly getWarningOrErrorCount = (
     compilation: webpack.Compilation,
     type: 'warnings' | 'errors',
-  ): number => {
-    if (type === 'warnings') return compilation.getWarnings().length;
-    return compilation.getErrors().length;
-  };
+  ): number => this.getWarningsOrErrors(compilation, type).length;
+
+  // includes child compilations, which getWarnings()/getErrors() leave out
+  private readonly getWarningsOrErrors = (
+    compilation: webpack.Compilation,
+    type: 'warnings' | 'errors',
+  ): webpack.WebpackError[] => compilation.children.reduce(
+    (all, child) => all.concat(this.getWarningsOrErrors(child, type)),
+    type === 'warnings' ? compilation.getWarnings() : compilation.getErrors(),
+  );
 }

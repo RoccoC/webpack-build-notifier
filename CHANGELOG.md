@@ -1,5 +1,12 @@
 # Changelog
 
+#### 3.1.1
+
+###### _December 12, 2026_
+
+- Fixed errors and warnings from child compilers being ignored.
+- Final release: this project is no longer maintained.
+
 #### 3.1.0
 
 ###### _May 28, 2024_

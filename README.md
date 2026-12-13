@@ -1,5 +1,7 @@
 # webpack-build-notifier
 
+> **This project is no longer maintained.** 3.1.1 is the final release. Thanks to everyone who used it and contributed.
+
 A [Webpack](https://webpack.github.io/) plugin that uses the [node-notifier](https://github.com/mikaelbr/node-notifier) package to display OS-level notifications for Webpack build events.
 
 **webpack-build-notifier** can generate notifications for compilation warnings and errors, as well as notify you when the compilation process is triggered and completes successfully. Take a look at the [Config Options](#config-options) to learn more about what **webpack-build-notifier** can do.
