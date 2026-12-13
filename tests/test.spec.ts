@@ -8,6 +8,18 @@ import getWebpackConfig from './webpack.config';
 
 // TODO: test for registerSnoreToast
 
+const childProblemPlugin = (type: 'errors' | 'warnings') => ({
+  apply(compiler: webpack.Compiler) {
+    compiler.hooks.make.tapAsync('child', (compilation, callback) => {
+      const child = compilation.createChildCompiler('child', {});
+      child.hooks.make.tap('child', (childCompilation) => {
+        childCompilation[type].push(new webpack.WebpackError('child boom'));
+      });
+      child.runAsChild(() => callback());
+    });
+  },
+});
+
 describe('Test Webpack build', () => {
   const { arch, platform } = process;
 
@@ -276,6 +288,38 @@ describe('Test Webpack build', () => {
           title: 'Build Notification Test - Error',
           wait: true,
         });
+        done();
+      });
+    });
+
+    ([
+      ['errors', 'Error', CompilationStatus.ERROR],
+      ['warnings', 'Warning', CompilationStatus.WARNING],
+    ] as const).forEach(([type, label, status]) => {
+      it(`Should report ${type} from a child compiler`, (done) => {
+        const onComplete = jest.fn();
+        const config = getWebpackConfig({ onComplete });
+        config.plugins!.push(childProblemPlugin(type));
+        expect.assertions(2);
+        webpack(config, () => {
+          expect(onComplete).toHaveBeenCalledWith(expect.any(Object), status);
+          expect(notifier.notify).toHaveBeenCalledWith(expect.objectContaining({
+            message: expect.stringContaining('child boom'),
+            title: `Build Notification Test - ${label}`,
+          }));
+          done();
+        });
+      });
+    });
+
+    it('Should respect ignoreWarnings in a child compiler', (done) => {
+      const onComplete = jest.fn();
+      const config = getWebpackConfig({ onComplete });
+      config.plugins!.push(childProblemPlugin('warnings'));
+      config.ignoreWarnings = [/child boom/];
+      expect.assertions(1);
+      webpack(config, () => {
+        expect(onComplete).toHaveBeenCalledWith(expect.any(Object), CompilationStatus.SUCCESS);
         done();
       });
     });
